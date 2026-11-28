@@ -29,13 +29,14 @@ func NewUserService(repo DbInterface) *userService {
 
 // Implementations
 func (s *userService) Create(ctx context.Context, u domain.User) (domain.User, error) {
-	// Flytta logiken för ID-generering hit!
 	if u.Id == "" {
 		u.Id = uuid.New().String()
 	}
-	if s.repo.EmailExists(ctx, u.Email) {
+	if s.repo.EmailExists(ctx, u.Email) || s.repo.UserExists(ctx, u.Id){
 		return domain.User{}, domain.ErrUserAlreadyExists
 	}
+
+	
 	err := s.repo.Save(ctx, u)
 	return u, err
 }
